@@ -13,16 +13,19 @@ class Processor:
         """
         Adds a field with the rarest word to the data.
         """
-        rarest_word = self.find_rarest_word()
-        self.data['rarest_word'] = rarest_word
+        rarest_words = []
+        for item in self.data['Text']:
+            rarest_word = self.find_rarest_word(item)
+            rarest_words.append(rarest_word)
+        self.data['rarest_word'] = rarest_words
         return self.data
 
-    def find_rarest_word(self):
+    def find_rarest_word(self,text):
+
         # Implement logic to find the rarest word in the data
         word_counts = {}
-        for tweet in self.data['Text']:
-            for word in  tweet.split():
-                word_counts[word] = word_counts.get(word, 0) + 1
+        for word in text.split():
+            word_counts[word] = word_counts.get(word, 0) + 1
         rarest_word = min(word_counts, key=word_counts.get)
         return rarest_word
 
@@ -31,32 +34,37 @@ class Processor:
         Finds the emotion of the text using VADER sentiment analysis.
         """
         nltk.download('vader_lexicon')  # Compute sentiment labels
+        sentiment = []
         for tweet in self.data['Text']:
+
             score = SentimentIntensityAnalyzer().polarity_scores(tweet)
+
             if score['compound'] >= 0.5:
-                self.data['sentiment'] = 'positive'
+                sentiment.append('positive')
             elif score['compound'] <= -0.5:
-                self.data['sentiment'] = 'negative'
-        else:
-            self.data['sentiment'] = 'neutral'
-            return self.data
+                sentiment.append('positive')
+            else:
+                sentiment.append('neutral')
+        self.data['sentiment'] = sentiment
+        return self.data
 
     def Adding_a_field_to_the_data_if_a_blacklisted_weapon_is_found(self):
         """
-        Adds a field to the data if a blacklisted weapon is found.
+        Adds a field to the data if a blacklisted weapon is found in each text.
         """
-        with open(r"C:\Users\shlomo\PycharmProjects\MaliciousTextFeatureEngineeringSystem\data\weapon_list.txt", 'r') as file:
+        with open(r"C:\Users\shlomo\PycharmProjects\MaliciousTextFeatureEngineeringSystem\data\weapon_list.txt",'r') as file:
             blacklisted_weapons = [line.strip() for line in file.readlines()]
+
+        weapon_found_list = []
         for tweet in self.data['Text']:
+            found = ""
             for weapon in blacklisted_weapons:
                 if weapon in tweet:
-                    self.data['blacklisted_weapon_found'] = weapon
-                    return self.data
-        self.data['blacklisted_weapon_found'] = ""
+                    found = weapon
+                    break
+            weapon_found_list.append(found)
+        self.data['blacklisted_weapon_found'] = weapon_found_list
         return self.data
-
-
-
 
 
 
